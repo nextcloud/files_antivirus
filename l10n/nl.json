@@ -58,7 +58,7 @@
     "ICAP mode" : "ICAP-modus",
     "ICAP service" : "ICAP-service",
     "ICAP virus response header" : "ICAP-virusresponsheader",
-    "Use TLS encryption." : "Gebruik TLS-encryptie.",
+    "Use TLS encryption." : "TLS-versleuteling gebruiken.",
     "Streaming options" : "Streamingopties",
     "File size limit" : "Maximale bestandsgrootte",
     "File size limit for periodic background scans and chunked uploads in bytes, -1 means no limit" : "Maximale bestandsgrootte in bytes voor periodieke achtergrondscans en uploads in delen; -1 betekent geen limiet",
