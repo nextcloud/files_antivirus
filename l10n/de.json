@@ -69,7 +69,7 @@
     "Infected file handling" : "Umgang mit infizierten Dateien",
     "When infected files are found during a background scan" : "Wenn infizierte Dateien während eines Hintergrund-Scans gefunden werden",
     "Block uploads when scanner is not reachable" : "Hochladen blockieren, wenn der Scanner nicht erreichbar ist",
-    "Block unscannable files (such as encrypted archives)" : "Blockieren von nicht durchsuchbaren Dateien (z. B. verschlüsselte Archive)",
+    "Block unscannable files (such as encrypted archives)" : "Blockieren von nicht durchsuchbaren Dateien (z. B. verschlüsselte Archive)",
     "Settings saved" : "Einstellungen gespeichert",
     "Saving …" : "Speichere …",
     "Antivirus for Files" : "Antivirus für Dateien",
