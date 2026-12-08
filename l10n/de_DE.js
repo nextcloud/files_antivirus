@@ -75,7 +75,7 @@ OC.L10N.register(
     "Settings saved" : "Einstellungen gespeichert",
     "Saving …" : "Speichere …",
     "Antivirus for Files" : "Antivirus für Dateien",
-    "Clean" : "Bereinigen",
+    "Clean" : "Bereinigt",
     "Infected" : "Infiziert",
     "Unchecked" : "Ungeprüft",
     "Scanner output" : "Scanner-Ausgabe",
