@@ -22,6 +22,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\IUserFolder;
+use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IUser;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
@@ -34,10 +35,11 @@ class ItemTest extends TestCase {
 	private ActivityManager&MockObject $activityManager;
 	private IEventDispatcher&MockObject $eventDispatcher;
 	private ItemMapper&MockObject $itemMapper;
+	private bool $fileDeleted = false;
 
 	private function buildItem(?IUser $owner = null, string $infectedAction = 'only_log'): Item {
 		$this->file = $this->createMock(File::class);
-		$this->file->method('getId')->willReturn(42);
+		$this->file->method('getId')->willReturnCallback(fn (): int => $this->fileDeleted ? throw new NotFoundException() : 42);
 		$this->file->method('getPath')->willReturn('/cyprien/files/shared/test.docx');
 		$this->file->method('getName')->willReturn('test.docx');
 		$this->file->method('getUploadTime')->willReturn(0);
@@ -128,7 +130,10 @@ class ItemTest extends TestCase {
 		$owner->method('getUID')->willReturn('alice');
 		$item = $this->buildItem($owner, 'delete');
 
-		$this->file->expects($this->once())->method('delete');
+		$this->file->expects($this->once())->method('delete')
+			->willReturnCallback(function (): void {
+				$this->fileDeleted = true;
+			});
 		$this->expectAuditEvent('Infected file %s of "%s" was deleted', [
 			'fileId' => 42,
 			'ownerId' => 'alice',
@@ -147,7 +152,7 @@ class ItemTest extends TestCase {
 		$this->itemMapper->expects($this->once())->method('insert');
 		$this->expectAuditEvent('Infected file %s of "%s" was found', [
 			'fileId' => 42,
-			'ownerId' => null,
+			'ownerId' => '',
 			'details' => 'Eicar-Test-Signature',
 			'unscannable' => true,
 			'infectedAction' => 'only_log',

@@ -83,6 +83,7 @@ class Item {
 	public function processInfected(Status $status): void {
 		$infectedAction = $this->config->getAppValueString(ConfigLexicon::AV_INFECTED_ACTION);
 		$shouldDelete = $infectedAction === 'delete';
+		$fileId = $this->file->getId();
 
 		$message = $shouldDelete ? Provider::MESSAGE_FILE_DELETED : '';
 
@@ -99,7 +100,7 @@ class Item {
 			$activity->setApp(Application::APP_NAME)
 				->setSubject(Provider::SUBJECT_VIRUS_DETECTED_SCAN, [$status->getDetails()])
 				->setMessage($message)
-				->setObject('file', $this->file->getId(), $path ?? '')
+				->setObject('file', $fileId, $path ?? '')
 				->setAffectedUser($owner->getUID())
 				->setType(Provider::TYPE_VIRUS_DETECTED);
 			$this->activityManager->publish($activity);
@@ -131,7 +132,7 @@ class Item {
 			Operation::InfectedFileDetected,
 			$shouldDelete ? 'Infected file %s of "%s" was deleted' : 'Infected file %s of "%s" was found',
 			[
-				'fileId' => $this->file->getId(),
+				'fileId' => $fileId,
 				'ownerId' => $owner?->getUID(),
 				'details' => $status->getDetails(),
 				'unscannable' => $status->getNumericStatus() === Status::SCANRESULT_UNSCANNABLE,
