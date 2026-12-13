@@ -16,6 +16,7 @@ OC.L10N.register(
     "Clear all" : "清除全部",
     "Reset to defaults" : "重置为默认值",
     "Add a rule" : "添加规则",
+    "Edit rule" : "编辑规则",
     "Match by" : "匹配",
     "Mark as" : "标记为",
     "Scanner exit status" : "扫描器退出状态",
