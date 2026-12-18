@@ -4,6 +4,10 @@ on: [push, pull_request]
 
 name: Package
 
+concurrency:
+  group: package-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 env:
   APP_NAME: files_antivirus
 
