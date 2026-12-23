@@ -12,9 +12,11 @@ use OC\Files\Storage\Temporary;
 use OCA\Files_Antivirus\AppInfo\ConfigLexicon;
 use OCA\Files_Antivirus\AvirWrapper;
 use OCA\Files_Antivirus\ScannedPathsRegistry;
+use OCA\Files_Antivirus\Scanner\DummyScanner;
 use OCA\Files_Antivirus\Scanner\IScanner;
 use OCA\Files_Antivirus\Scanner\ScannerFactory;
 use OCA\Files_Antivirus\Status;
+use OCA\Files_Antivirus\StatusFactory;
 use OCP\Activity\IManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\GenericFileException;
@@ -502,6 +504,81 @@ class AvirWrapperTest extends TestBase {
 			'request' => $this->createMock(IRequest::class),
 			'scannedPathsRegistry' => new ScannedPathsRegistry(),
 		]);
+	}
+
+	/**
+	 * When the scanner cannot be reached and uploads are not blocked, the upload
+	 * goes through the dummy scanner and must not be recorded as scanned, so the
+	 * background scan checks it once the scanner is back.
+	 */
+	#[DataProvider('unreachableUploadMethodProvider')]
+	public function testUploadWhileScannerUnreachableIsNotRecordedAsScanned(string $method): void {
+		$storage = new Temporary([]);
+		$storage->mkdir('files');
+		$registry = new ScannedPathsRegistry();
+		$scannerFactory = $this->createMock(ScannerFactory::class);
+		$scannerFactory->method('getScanner')
+			->willThrowException(new \RuntimeException('Could not connect to ClamAV'));
+		$scannerFactory->method('getDummyScanner')
+			->willReturnCallback(function (): DummyScanner {
+				$statusFactory = $this->createMock(StatusFactory::class);
+				$statusFactory->method('newStatus')
+					->willReturnCallback(function () {
+						$status = $this->createMock(Status::class);
+						$value = null;
+						$status->method('setNumericStatus')->willReturnCallback(function (int $v) use (&$value): void {
+							$value = $v;
+						});
+						$status->method('getNumericStatus')->willReturnCallback(function () use (&$value): ?int {
+							return $value;
+						});
+						return $status;
+					});
+				return new DummyScanner($statusFactory);
+			});
+
+		$wrapper = new AvirWrapper([
+			'storage' => $storage,
+			'scannerFactory' => $scannerFactory,
+			'l10n' => $this->l10n,
+			'logger' => $this->logger,
+			'activityManager' => $this->createMock(IManager::class),
+			'isHomeStorage' => true,
+			'eventDispatcher' => $this->createMock(IEventDispatcher::class),
+			'trashEnabled' => false,
+			'groupFoldersEnabled' => false,
+			'e2eeEnabled' => false,
+			'blockListedDirectories' => [],
+			'mount_point' => '/user/files/',
+			'block_unscannable' => false,
+			'userManager' => $this->createMock(IUserManager::class),
+			'block_unreachable' => false,
+			'request' => $this->createMock(IRequest::class),
+			'scannedPathsRegistry' => $registry,
+		]);
+
+		if ($method === 'fopen') {
+			$stream = $wrapper->fopen('files/unreachable.txt', 'w');
+			$this->assertIsResource($stream);
+			fwrite($stream, 'content written while the scanner is down');
+			fclose($stream);
+		} else {
+			$stream = fopen('php://memory', 'rwb');
+			$this->assertNotFalse($stream);
+			fwrite($stream, 'content written while the scanner is down');
+			rewind($stream);
+			$wrapper->writeStream('files/unreachable.txt', $stream);
+		}
+
+		self::assertSame('content written while the scanner is down', $storage->file_get_contents('files/unreachable.txt'));
+		self::assertNull($registry->getResult('/user/files/files/unreachable.txt'));
+	}
+
+	public static function unreachableUploadMethodProvider(): array {
+		return [
+			'fopen' => ['fopen'],
+			'writeStream' => ['writeStream'],
+		];
 	}
 
 	/**
