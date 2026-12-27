@@ -3,6 +3,9 @@ OC.L10N.register(
     {
     "Saved" : "บันทึกแล้ว",
     "Advanced settings" : "การตั้งค่าขั้นสูง",
+    "Rules" : "กฎเกณฑ์",
+    "Clear all" : "ล้างทั้งหมด",
+    "Reset to defaults" : "รีเซ็ตเป็นค่าเริ่มต้น",
     "Description" : "คำอธิบาย",
     "Create" : "สร้าง",
     "Save" : "บันทึก",
