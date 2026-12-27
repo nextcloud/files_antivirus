@@ -13,7 +13,9 @@ use OCA\Files_Antivirus\StatusFactory;
 use OCP\IRequest;
 
 /**
- * A dummy scanner that always returns "clean"
+ * Stand-in for a scanner that could not be reached. Reports every file as
+ * unchecked, so uploads allowed through while the scanner is down are not
+ * recorded as scanned and the background scan checks them later.
  */
 class DummyScanner implements IScanner {
 	public function __construct(
@@ -25,7 +27,7 @@ class DummyScanner implements IScanner {
 	#[\Override]
 	public function getStatus(): Status {
 		$status = $this->statusFactory->newStatus();
-		$status->setNumericStatus(Status::SCANRESULT_CLEAN);
+		$status->setNumericStatus(Status::SCANRESULT_UNCHECKED);
 		return $status;
 	}
 
